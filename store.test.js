@@ -44,15 +44,15 @@ test('defaults: the reading videos, with 개역한글 text', () => {
 test('while the reading videos are on, only 개역한글 can be used; the saved choice comes back with the Bible app', () => {
   store.load('a');
   store.setAfterLecture('videos');
-  store.setBibleVersion(142);
-  assert.equal(store.versionAllowed(142), false);
+  store.setBibleVersion(100);
+  assert.equal(store.versionAllowed(100), false);
   assert.equal(store.versionAllowed(88), true);
   assert.equal(store.activeVersion(), 88);
   store.setAfterLecture('bible');
-  assert.equal(store.versionAllowed(142), true);
-  assert.equal(store.activeVersion(), 142);
+  assert.equal(store.versionAllowed(100), true);
+  assert.equal(store.activeVersion(), 100);
   store.load('a');
-  assert.equal(store.bibleVersion(), 142); // remembered
+  assert.equal(store.bibleVersion(), 100); // remembered
 });
 
 test('a saved NIV choice becomes NASB', () => {
@@ -92,9 +92,21 @@ test('language: follows the phone until chosen, then remembered', () => {
   assert.equal(store.language(), 'en');
 });
 
+test('a saved 새번역 choice becomes 개역한글', () => {
+  store.setBibleVersion(142);
+  store.load('a');
+  assert.equal(store.bibleVersion(), 88);
+});
+
+test('a saved KJV choice becomes NLT', () => {
+  store.setBibleVersion(1);
+  store.load('a');
+  assert.equal(store.bibleVersion(), 116);
+});
+
 test('ESV reading videos lock the version to ESV; the Korean ones to 개역한글', () => {
   store.load('a');
-  store.setBibleVersion(1);
+  store.setBibleVersion(116);
   store.setAfterLecture('videos-esv');
   assert.equal(store.readingSource(), 'esv');
   assert.equal(store.activeVersion(), 59);
@@ -104,5 +116,5 @@ test('ESV reading videos lock the version to ESV; the Korean ones to 개역한�
   assert.equal(store.activeVersion(), 88);
   store.setAfterLecture('bible');
   assert.equal(store.readingSource(), null);
-  assert.equal(store.activeVersion(), 1);
+  assert.equal(store.activeVersion(), 116);
 });
