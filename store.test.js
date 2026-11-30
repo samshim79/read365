@@ -98,6 +98,12 @@ test('a saved 새번역 choice becomes 개역한글', () => {
   assert.equal(store.bibleVersion(), 88);
 });
 
+test('a saved WEB choice becomes ESV', () => {
+  store.setBibleVersion(206);
+  store.load('a');
+  assert.equal(store.bibleVersion(), 59);
+});
+
 test('a saved KJV choice becomes NLT', () => {
   store.setBibleVersion(1);
   store.load('a');
