@@ -92,9 +92,15 @@ test('language: follows the phone until chosen, then remembered', () => {
   assert.equal(store.language(), 'en');
 });
 
+test('a saved KJV choice becomes NLT', () => {
+  store.setBibleVersion(1);
+  store.load('a');
+  assert.equal(store.bibleVersion(), 116);
+});
+
 test('ESV reading videos lock the version to ESV; the Korean ones to 개역한글', () => {
   store.load('a');
-  store.setBibleVersion(1);
+  store.setBibleVersion(116);
   store.setAfterLecture('videos-esv');
   assert.equal(store.readingSource(), 'esv');
   assert.equal(store.activeVersion(), 59);
@@ -104,5 +110,5 @@ test('ESV reading videos lock the version to ESV; the Korean ones to 개역한�
   assert.equal(store.activeVersion(), 88);
   store.setAfterLecture('bible');
   assert.equal(store.readingSource(), null);
-  assert.equal(store.activeVersion(), 1);
+  assert.equal(store.activeVersion(), 116);
 });

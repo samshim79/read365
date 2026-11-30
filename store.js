@@ -15,6 +15,7 @@ export function load(firstId) {
   } catch { /* empty or corrupt: start fresh */ }
   if (!s.current) s.current = firstId;
   if (s.bibleVersion === 111) s.bibleVersion = 100; // NIV was removed (bolls.life stopped serving it): NASB instead
+  if (s.bibleVersion === 1) s.bibleVersion = 116; // KJV was removed: NLT instead
 }
 
 export const current = () => s.current;
