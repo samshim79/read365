@@ -36,10 +36,6 @@
       </div>
       <ul id="list"></ul>
     </section>
-    <section id="progressView" hidden>
-      <h1 data-i18n="progress">Progress</h1>
-      <div id="progress"></div>
-    </section>
     <section id="settingsView" hidden>
       <h1 data-i18n="settings">Settings</h1>
       <label for="afterLecture" data-i18n="readingMode">Bible reading - video</label>
@@ -53,6 +49,8 @@
       <p id="versionNote" class="note" hidden></p>
       <label for="language" data-i18n="language">Language</label>
       <select id="language"></select>
+      <label data-i18n="progress">Progress</label>
+      <div id="progress"></div>
       <button id="reset" class="danger" data-i18n="startOver">Start over from day 1</button>
       <p class="note" data-i18n="startOverNote">Clears the days marked done and goes back to day 1. Settings are kept.</p>
     </section>
@@ -60,7 +58,6 @@
   <nav>
     <button id="navPlayer" class="active" data-i18n="navPlayer">Player</button>
     <button id="navPlaylist" data-i18n="navPlaylist">Playlist</button>
-    <button id="navProgress" data-i18n="navProgress">Progress</button>
     <button id="navSettings" data-i18n="navSettings">Settings</button>
   </nav>
   <script type="module" src="app.js"></script>
