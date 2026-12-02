@@ -256,11 +256,10 @@ function go(delta) {
 let currentView = 'playerView';
 function show(view) {
   currentView = view;
-  for (const v of ['playerView', 'playlistView', 'progressView', 'settingsView']) $(v).hidden = v !== view;
+  for (const v of ['playerView', 'playlistView', 'settingsView']) $(v).hidden = v !== view;
   $('navPlayer').classList.toggle('active', view === 'playerView');
   $('navPlaylist').classList.toggle('active', view === 'playlistView');
-  $('navProgress').classList.toggle('active', view === 'progressView');
-  if (view === 'progressView') renderProgress($('progress'), store, videos);
+  if (view === 'settingsView') renderProgress($('progress'), store, videos); // progress sits in Settings
   $('navSettings').classList.toggle('active', view === 'settingsView');
   if (view === 'playlistView') renderPlaylist($('list'), videos, store, (id) => { open(id); show('playerView'); }, refresh);
 }
@@ -270,7 +269,6 @@ $('next').onclick = () => go(1);
 $('done').onclick = () => { store.toggleDone(store.current()); refresh(); };
 $('navPlayer').onclick = () => show('playerView');
 $('navPlaylist').onclick = () => show('playlistView');
-$('navProgress').onclick = () => show('progressView');
 $('reset').onclick = () => {
   if (!confirm(t('startOverConfirm'))) return;
   const day1 = (videos.find((v) => v.day === 1) || videos[0]).id;
