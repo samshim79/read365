@@ -47,6 +47,9 @@ export function setAfterLecture(mode) { s.afterLecture = MODES.includes(mode) ? 
 export const readingSource = () => ({ videos: 'ko', 'videos-esv': 'esv' })[afterLecture()] || null;
 
 export function setCurrent(id) { s.current = id; persist(); }
+// Start over: clears every day marked done and every saved place in a lecture, and goes back to `firstId`.
+// Settings (Bible version, reading videos, language) are kept.
+export function resetProgress(firstId) { s.done = {}; s.positions = {}; s.current = firstId; persist(); }
 export function savePosition(id, seconds) { s.positions[id] = Math.floor(seconds); persist(); }
 // Dates are local calendar days (YYYY-MM-DD), not UTC, so a morning "done" counts for that day
 export const localDate = (d = new Date()) =>

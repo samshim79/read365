@@ -1,15 +1,12 @@
 import { t } from '../i18n.js';
-// S3: how many videos are done, the current streak, and the last 28 days at a glance.
-const DAYS_SHOWN = 28;
+// Progress through the 365 days: days marked done out of 365, as a bar and a percentage.
+// Only the 365 day lectures count (not the intro videos in the playlist).
 
-export function renderProgress(root, store, total) {
-  const done = store.doneCount();
+export function renderProgress(root, store, videos) {
+  const days = videos.filter((v) => v.day);
+  const done = days.filter((v) => store.isDone(v.id)).length;
+  const total = days.length;
   const pct = Math.round((done / total) * 100);
-  const streak = store.streak();
-  const counts = store.dayCounts();
-
-  const days = [];
-  for (let day = store.localDate(), i = 0; i < DAYS_SHOWN; i++, day = store.prevDay(day)) days.unshift(day);
 
   root.replaceChildren();
   const add = (tag, className, text) => {
@@ -20,7 +17,7 @@ export function renderProgress(root, store, total) {
     return el;
   };
 
-  add('p', 'big', `${done} / ${total}`);
+  add('p', 'big', t('daysDone', done, total, pct));
   const track = add('div', 'track');
   track.setAttribute('role', 'progressbar');
   track.setAttribute('aria-valuenow', pct);
@@ -29,17 +26,5 @@ export function renderProgress(root, store, total) {
   const fill = document.createElement('div');
   fill.style.width = `${pct}%`;
   track.appendChild(fill);
-  add('p', 'muted', t('pctDone', pct));
-
-  add('p', 'big', t('streakDays', streak));
-  add('p', 'muted', t('currentStreak'));
-
-  const strip = add('div', 'strip');
-  for (const day of days) {
-    const cell = document.createElement('div');
-    cell.className = counts[day] ? 'on' : '';
-    cell.title = t('dayDone', day, counts[day] || 0);
-    strip.appendChild(cell);
-  }
-  add('p', 'muted', t('last4Weeks'));
+  add('p', 'muted', t('daysLeft', total - done));
 }

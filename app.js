@@ -233,7 +233,8 @@ function refresh() {
   $('next').disabled = i === videos.length - 1;
   $('done').textContent = store.isDone(id) ? t('done') : t('markDone');
   $('done').classList.toggle('on', store.isDone(id));
-  $('doneCount').textContent = t('doneCount', store.doneCount(), videos.length);
+  const days = videos.filter((v) => v.day);
+  $('doneCount').textContent = t('doneCount', days.filter((v) => store.isDone(v.id)).length, days.length);
 }
 
 function open(id) {
@@ -259,7 +260,7 @@ function show(view) {
   $('navPlayer').classList.toggle('active', view === 'playerView');
   $('navPlaylist').classList.toggle('active', view === 'playlistView');
   $('navProgress').classList.toggle('active', view === 'progressView');
-  if (view === 'progressView') renderProgress($('progress'), store, videos.length);
+  if (view === 'progressView') renderProgress($('progress'), store, videos);
   $('navSettings').classList.toggle('active', view === 'settingsView');
   if (view === 'playlistView') renderPlaylist($('list'), videos, store, (id) => { open(id); show('playerView'); }, refresh);
 }
@@ -270,6 +271,13 @@ $('done').onclick = () => { store.toggleDone(store.current()); refresh(); };
 $('navPlayer').onclick = () => show('playerView');
 $('navPlaylist').onclick = () => show('playlistView');
 $('navProgress').onclick = () => show('progressView');
+$('reset').onclick = () => {
+  if (!confirm(t('startOverConfirm'))) return;
+  const day1 = (videos.find((v) => v.day === 1) || videos[0]).id;
+  store.resetProgress(day1);
+  show('playerView');
+  open(day1);
+};
 $('navSettings').onclick = () => show('settingsView');
 
 for (const v of VERSIONS) $('version').add(new Option(v.name, v.id));
