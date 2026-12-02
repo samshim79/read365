@@ -124,3 +124,22 @@ test('ESV reading videos lock the version to ESV; the Korean ones to 개역한�
   assert.equal(store.readingSource(), null);
   assert.equal(store.activeVersion(), 116);
 });
+
+test('start over: clears done days and places, back to day 1, settings kept', () => {
+  store.load('a');
+  store.setBibleVersion(116);
+  store.setLanguage('ko');
+  store.setAfterLecture('bible');
+  store.toggleDone('a');
+  store.toggleDone('b');
+  store.savePosition('c', 120);
+  store.setCurrent('c');
+  store.resetProgress('d1');
+  store.load('a');
+  assert.equal(store.doneCount(), 0);
+  assert.equal(store.position('c'), 0);
+  assert.equal(store.current(), 'd1');
+  assert.equal(store.bibleVersion(), 116);
+  assert.equal(store.language(), 'ko');
+  assert.equal(store.afterLecture(), 'bible');
+});
