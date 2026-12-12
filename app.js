@@ -153,10 +153,21 @@ function renderPassages(video) {
 
 // Play the day's Bible reading videos in the lecture's player, one after another, from passage `fromPassage`.
 // Resolves false when there are no videos for this day (the caller then falls back to the Bible app).
+// The day's queue is built ahead, when the lecture opens, so that at the lecture's end the first reading starts at once
+// (with the screen locked there is no time to wait for verse times to load).
+let prepared = null; // { id, source, queue: Promise }
+function prepareReadings(id) {
+  const source = store.readingSource();
+  const video = videos[indexOf(id)];
+  prepared = source && video ? { id, source, queue: buildQueue(readings[video.day] || [], 0, source).catch(() => null) } : null;
+}
+
 async function startReading(video, fromPassage = 0) {
   const mine = ++readingToken;
   reader.stop();
-  const queue = await buildQueue(readings[video.day] || [], fromPassage, store.readingSource());
+  const source = store.readingSource();
+  const ready = fromPassage === 0 && prepared && prepared.id === video.id && prepared.source === source;
+  const queue = await (ready ? prepared.queue : buildQueue(readings[video.day] || [], fromPassage, source));
   if (mine !== readingToken) return true; // something else took over while the verse times loaded
   if (!queue || !queue.length) return false;
   reading = { queue, i: 0 };
@@ -245,6 +256,7 @@ function open(id) {
   $('error').hidden = true;
   $('notice').hidden = true;
   player.cue(id, store.position(id));
+  prepareReadings(id);
   refresh();
 }
 

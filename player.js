@@ -12,6 +12,7 @@ let loadedId = null; // the video last loaded or cued
 // (for example at a reading's endSeconds, then again once the lecture is cued after the last reading); only the first,
 // after real playback, counts. Without this, the extra ENDED looked like the lecture ending and restarted the readings.
 let playedSinceLoad = false;
+let lectureFired = false; // the lecture's end was reported early, from checkEnd
 
 const apiReady = () => new Promise((resolve, reject) => {
   if (window.YT && window.YT.Player) return resolve();
@@ -55,9 +56,28 @@ function onStateChange(e) {
 // once the sound stops Android suspends the page (screen locked), so the next passage never started. Moving on while
 // the sound is still playing keeps the page awake. A short timer is set when the end is near, for an exact stop.
 let nearTimer;
+// The lecture's own end is handled the same way: just before it ends, while its sound still plays, it reports the end
+// so the first reading starts before Android can suspend the page.
+const LECTURE_LEAD = 0.5; // seconds before the lecture's end
 function checkEnd() {
   const seg = segment;
-  if (!seg || seg.end == null || seg.fired || !player || player.getPlayerState() !== 1) return;
+  if (!player || player.getPlayerState() !== 1) return;
+  if (!seg) {
+    if (lectureFired || !playedSinceLoad) return;
+    const d = player.getDuration();
+    if (!(d > 0)) return;
+    const left = d - LECTURE_LEAD - player.getCurrentTime();
+    if (left <= 0.05) {
+      lectureFired = true;
+      playedSinceLoad = false;
+      onEnded();
+    } else if (left < 2.5) {
+      clearTimeout(nearTimer);
+      nearTimer = setTimeout(checkEnd, left * 1000);
+    }
+    return;
+  }
+  if (seg.end == null || seg.fired) return;
   const left = seg.end - player.getCurrentTime();
   if (left <= 0.05) {
     seg.fired = true;
@@ -92,6 +112,7 @@ export function cue(videoId, seconds) {
   segment = null;
   loadedId = videoId;
   playedSinceLoad = false;
+  lectureFired = false;
   player.cueVideoById({ videoId, startSeconds: seconds });
 }
 
@@ -106,6 +127,7 @@ export function load(videoId, start = 0, end, stopAt) {
   const same = videoId === loadedId;
   loadedId = videoId;
   playedSinceLoad = false;
+  lectureFired = false;
   player.loadVideoById({ videoId, startSeconds: start, endSeconds: stopAt });
   // Reloading the video that is already playing may not report PLAYING again, so check it directly too.
   if (same) setTimeout(() => { if (segment === seg) startAtPassage(seg); }, 600);
