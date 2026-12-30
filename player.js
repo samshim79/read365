@@ -13,6 +13,15 @@ let loadedId = null; // the video last loaded or cued
 // after real playback, counts. Without this, the extra ENDED looked like the lecture ending and restarted the readings.
 let playedSinceLoad = false;
 let lectureFired = false; // the lecture's end was reported early, from checkEnd
+let loadedAt = 0; // when the current video was loaded or cued (ms)
+// An ENDED that belongs to the video before: right after a new video is loaded, YouTube can still report the old
+// one ending (the lecture, whose end was already handled early), with the old position. Taken for the new reading,
+// it skipped that reading (day 319 started at Galatians 2 instead of 1). Such an ENDED is ignored.
+function staleEnded() {
+  const data = player.getVideoData ? player.getVideoData() : null;
+  const id = data && data.video_id;
+  return (id && loadedId && id !== loadedId) || Date.now() - loadedAt < 1500;
+}
 
 const apiReady = () => new Promise((resolve, reject) => {
   if (window.YT && window.YT.Player) return resolve();
@@ -42,7 +51,7 @@ function onStateChange(e) {
     if (e.data === S.PAUSED) tick();
     // A reading video reloaded on the same chapter may not report PLAYING, so its end also counts once it has moved
     // past its start. After a cue (segment null, nothing played) an ENDED is a leftover and is ignored.
-    if (e.data === S.ENDED && (playedSinceLoad || (segment && !segment.fired && player.getCurrentTime() > segment.start + 1))) {
+    if (e.data === S.ENDED && !staleEnded() && (playedSinceLoad || (segment && !segment.fired && player.getCurrentTime() > segment.start + 1))) {
       playedSinceLoad = false;
       segment = null;
       onEnded();
@@ -113,6 +122,7 @@ export function cue(videoId, seconds) {
   loadedId = videoId;
   playedSinceLoad = false;
   lectureFired = false;
+  loadedAt = Date.now();
   player.cueVideoById({ videoId, startSeconds: seconds });
 }
 
@@ -128,6 +138,7 @@ export function load(videoId, start = 0, end, stopAt) {
   loadedId = videoId;
   playedSinceLoad = false;
   lectureFired = false;
+  loadedAt = Date.now();
   player.loadVideoById({ videoId, startSeconds: start, endSeconds: stopAt });
   // Reloading the video that is already playing may not report PLAYING again, so check it directly too.
   if (same) setTimeout(() => { if (segment === seg) startAtPassage(seg); }, 600);
